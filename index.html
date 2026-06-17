@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI辅助子平命理分析。AI从业者 × 命理爱好者，用极低价格帮你了解自己的过往。">
+    <meta property="og:title" content="煜坤命理 - AI辅助八字命书">
+    <meta property="og:description" content="AI算得比人准，为什么不能便宜点？¥48.8两份命书，用AI认真帮你算一次。">
+    <meta property="og:type" content="website">
+    <title>煜坤命理 - AI辅助八字命书</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <style>
+        /* ============================================
+           CSS Variables & Reset
+           ============================================ */
+        :root {
+            --color-bg-primary: #F7F4F0;
+            --color-bg-card: #FFFFFF;
+            --color-bg-alt: #EFEBE5;
+            --color-text-primary: #1C1C1C;
+            --color-text-secondary: #555555;
+            --color-text-muted: #8C8C8C;
+            --color-text-light: #BFBFBF;
+            --color-accent: #B8956A;
+            --color-accent-light: #C4A77D;
+            --color-accent-dark: #9A7B54;
+            --color-accent-bg: rgba(184,149,106,0.08);
+            --color-border: #E8E3DC;
+            --color-success: #7A9D7E;
+
+            --font-heading: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", "Songti SC", serif;
+            --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+            --font-mono: "Inter", "SF Pro Display", -apple-system, sans-serif;
+
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+            --space-4xl: 96px;
+
+            --max-width: 1200px;
+            --max-width-narrow: 680px;
+            --nav-height: 60px;
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 16px;
+
+            --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-card-hover: 0 2px 6px rgba(0,0,0,0.06), 0 8px 20px rgba(0,0,0,0.05);
+
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--color-text-primary);
+            background-color: var(--color-bg-primary);
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ============================================
+           Typography
+           ============================================ */
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            color: var(--color-text-primary);
+            line-height: 1.3;
+        }
+
+        h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; }
+        h2 { font-size: clamp(1.5rem, 3.5vw, 2.25rem); font-weight: 600; }
+        h3 { font-size: clamp(1.125rem, 2vw, 1.375rem); font-weight: 500; }
+        h4 { font-size: clamp(1rem, 1.5vw, 1.125rem); font-weight: 500; }
+
+        p { color: var(--color-text-secondary); margin-bottom: 0.75em; }
+
+        /* ============================================
+           Layout Utilities
+           ============================================ */
+        .container {
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 var(--space-lg);
+        }
+
+        .container-narrow {
+            max-width: var(--max-width-narrow);
+        }
+
+        section {
+            padding: var(--space-4xl) var(--space-lg);
+        }
+
+        .section-tag {
+            font-family: var(--font-mono);
+            font-size: 0.6875rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            display: block;
+            margin-bottom: var(--space-sm);
+        }
+
+        .section-title {
+            margin-bottom: var(--space-md);
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+            color: var(--color-text-muted);
+            max-width: 520px;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .section-subtitle.center {
+            margin-left: auto;
+            margin-right: auto;
+            text-align: center;
+        }
+
+        /* ============================================
+           Navigation
+           ============================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: var(--nav-height);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--space-lg);
+            transition: background var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .nav.scrolled {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 1px 0 var(--color-border);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .nav-logo {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xl);
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.9375rem;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .nav-links a:hover {
+            color: var(--color-text-primary);
+        }
+
+        .nav-cta {
+            color: var(--color-accent) !important;
+            font-weight: 500;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: var(--space-sm);
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 22px;
+            height: 1.5px;
+            background: var(--color-text-primary);
+            transition: transform var(--transition-normal), opacity var(--transition-normal);
+        }
+
+        .nav-toggle.active span:nth-child(1) {
+            transform: translateY(6.5px) rotate(45deg);
+        }
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .nav-toggle.active span:nth-child(3) {
+            transform: translateY(-6.5px) rotate(-45deg);
+        }
+
+        /* ============================================
+           Buttons
+           ============================================ */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            font-family: var(--font-body);
+            font-size: 0.9375rem;
+            font-weight: 500;
+            border-radius: var(--border-radius-sm);
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: var(--color-accent);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-accent-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        /* ============================================
+           Hero Section
+           ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: var(--nav-height);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 640px;
+        }
+
+        .hero-content h1 {
+            margin-bottom: var(--space-lg);
+            letter-spacing: 0.02em;
+        }
+
+        .hero-content .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--color-text-muted);
+            line-height: 1.8;
+            margin-bottom: var(--space-2xl);
+        }
+
+        /* Subtle decorative element */
+        .hero-bg-hint {
+            position: absolute;
+            right: -80px;
+            bottom: 15%;
+            width: 400px;
+            height: 500px;
+            opacity: 0.04;
+            pointer-events: none;
+            font-family: var(--font-heading);
+            font-size: 0.75rem;
+            writing-mode: vertical-rl;
+            color: var(--color-text-primary);
+            user-select: none;
+        }
+
+        /* ============================================
+           About Section (命主的信)
+           ============================================ */
+        .about {
+            background: var(--color-bg-card);
+        }
+
+        .about-content {
+            position: relative;
+            padding-left: var(--space-2xl);
+            border-left: 1px solid var(--color-border);
+        }
+
+        .about-content p {
+            font-size: 1rem;
+            line-height: 2;
+            color: var(--color-text-secondary);
+        }
+
+        .about-signature {
+            margin-top: var(--space-2xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .about-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--color-bg-alt);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .about-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .about-signature-text {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            color: var(--color-text-primary);
+        }
+
+        /* ============================================
+           Products Section
+           ============================================ */
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .product-card {
+            background: var(--color-bg-card);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-2xl);
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition-normal);
+            position: relative;
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .product-icon {
+            width: 48px;
+            height: 48px;
+            border: 1.5px solid var(--color-accent);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+            color: var(--color-accent);
+        }
+
+        .product-card h3 {
+            margin-bottom: var(--space-sm);
+        }
+
+        .product-card .product-desc {
+            color: var(--color-text-muted);
+            font-size: 0.9375rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-features {
+            list-style: none;
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-features li {
+            padding: 6px 0;
+            color: var(--color-text-secondary);
+            font-size: 0.9375rem;
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .product-features li::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--color-accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 10px;
+        }
+
+        .product-link {
+            font-size: 0.9375rem;
+            color: var(--color-accent);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color var(--transition-fast);
+        }
+
+        .product-link:hover {
+            border-bottom-color: var(--color-accent);
+        }
+
+        /* ============================================
+           Framework Section (等级体系)
+           ============================================ */
+        .framework {
+            background: var(--color-bg-card);
+        }
+
+        .framework-group {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .framework-label {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-accent);
+            margin-bottom: var(--space-lg);
+        }
+
+        .framework-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--space-md);
+        }
+
+        .framework-item {
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-sm);
+            padding: var(--space-lg) var(--space-md);
+            text-align: center;
+            transition: border-color var(--transition-normal);
+            position: relative;
+        }
+
+        .framework-item:hover {
+            border-color: var(--color-accent);
+        }
+
+        .framework-item .level-num {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--color-accent);
+            letter-spacing: 0.1em;
+        }
+
+        .framework-item .level-name {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 600;
+            margin: var(--space-sm) 0;
+        }
+
+        .framework-item .level-desc {
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        .framework-note {
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.9375rem;
+            margin-top: var(--space-xl);
+        }
+
+        /* ============================================
+           Trust Section
+           ============================================ */
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .trust-card {
+            text-align: center;
+            padding: var(--space-xl) var(--space-md);
+        }
+
+        .trust-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto var(--space-lg);
+            border: 1.5px solid var(--color-accent);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+        }
+
+        .trust-card h4 {
+            margin-bottom: var(--space-sm);
+        }
+
+        .trust-card p {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        .trust-quote {
+            text-align: center;
+            margin-top: var(--space-3xl);
+            padding-top: var(--space-2xl);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .trust-quote p {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            color: var(--color-text-primary);
+        }
+
+        /* ============================================
+           Proof Section (证明与优势)
+           ============================================ */
+        .proof {
+            background: var(--color-bg-card);
+        }
+
+        .proof-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3xl);
+            align-items: start;
+        }
+
+        .proof-stats {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xl);
+        }
+
+        .proof-stat {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-md);
+        }
+
+        .proof-stat .number {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            line-height: 1;
+            min-width: 100px;
+        }
+
+        .proof-stat .desc {
+            font-size: 0.9375rem;
+            color: var(--color-text-secondary);
+        }
+
+        .proof-compare-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .proof-compare-table th,
+        .proof-compare-table td {
+            padding: 12px 16px;
+            font-size: 0.9375rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .proof-compare-table th {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            font-size: 0.875rem;
+        }
+
+        .proof-compare-table .col-bad {
+            color: var(--color-text-light);
+            width: 40px;
+            text-align: center;
+        }
+
+        .proof-compare-table .col-good {
+            color: var(--color-success);
+            width: 40px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ============================================
+           Testimonials Section
+           ============================================ */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-xl);
+        }
+
+        .testimonial-card {
+            background: var(--color-bg-card);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-xl);
+            border-left: 2px solid var(--color-accent-light);
+            box-shadow: var(--shadow-card);
+        }
+
+        .testimonial-card .quote {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-md);
+        }
+
+        .testimonial-card .author {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .testimonial-card .author strong {
+            color: var(--color-text-primary);
+            font-weight: 500;
+        }
+
+        .testimonial-placeholder {
+            text-align: center;
+            color: var(--color-text-light);
+            padding: var(--space-4xl) 0;
+        }
+
+        /* ============================================
+           Pricing Section
+           ============================================ */
+        .pricing-card {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--color-bg-card);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-3xl) var(--space-2xl);
+            box-shadow: var(--shadow-card);
+            text-align: center;
+        }
+
+        .pricing-name {
+            font-family: var(--font-heading);
+            font-size: 1.125rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .pricing-price {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            margin-bottom: var(--space-md);
+        }
+
+        .pricing-price .currency {
+            font-size: 1.5rem;
+            vertical-align: super;
+        }
+
+        .pricing-includes {
+            color: var(--color-text-muted);
+            font-size: 0.9375rem;
+            margin-bottom: var(--space-lg);
+        }
+
+        .pricing-delivery {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .pricing-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--color-border);
+            margin: var(--space-xl) auto;
+        }
+
+        .pricing-upsell {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        /* ============================================
+           FAQ Section
+           ============================================ */
+        .faq {
+            background: var(--color-bg-card);
+        }
+
+        .faq-list {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: var(--space-lg) 0;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: left;
+            gap: var(--space-md);
+        }
+
+        .faq-question .faq-toggle {
+            color: var(--color-accent);
+            font-size: 1.25rem;
+            font-weight: 300;
+            flex-shrink: 0;
+            transition: transform var(--transition-normal);
+        }
+
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-normal), padding var(--transition-normal);
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-bottom: var(--space-lg);
+        }
+
+        .faq-answer p {
+            color: var(--color-text-secondary);
+            font-size: 0.9375rem;
+            line-height: 1.8;
+        }
+
+        /* ============================================
+           CTA / WeChat Section
+           ============================================ */
+        .cta-section {
+            background: var(--color-bg-alt);
+            text-align: center;
+        }
+
+        .cta-qr-wrapper {
+            display: inline-block;
+            padding: var(--space-md);
+            background: var(--color-bg-card);
+            border: 2px solid var(--color-accent);
+            border-radius: var(--border-radius-md);
+            margin: var(--space-xl) 0;
+            transition: box-shadow var(--transition-normal);
+        }
+
+        .cta-qr-wrapper:hover {
+            box-shadow: 0 0 0 1px var(--color-accent-light), 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .cta-qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: var(--color-bg-alt);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .cta-qr-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .cta-wechat-id {
+            font-family: var(--font-mono);
+            font-size: 0.9375rem;
+            color: var(--color-text-secondary);
+            margin-top: var(--space-md);
+        }
+
+        /* ============================================
+           Footer
+           ============================================ */
+        .footer {
+            padding: var(--space-2xl) var(--space-lg);
+            text-align: center;
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+        }
+
+        .footer p {
+            margin-bottom: var(--space-sm);
+            color: var(--color-text-muted);
+        }
+
+        .footer .disclaimer {
+            font-size: 0.75rem;
+            color: var(--color-text-light);
+        }
+
+        /* ============================================
+           Intersection Observer Animations
+           ============================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================
+           Responsive - Tablet
+           ============================================ */
+        @media (max-width: 1024px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .trust-grid { grid-template-columns: 1fr 1fr; }
+            .framework-row { grid-template-columns: repeat(3, 1fr); }
+            .testimonials-grid { grid-template-columns: 1fr 1fr; }
+            .proof-grid { grid-template-columns: 1fr; gap: var(--space-2xl); }
+            .proof-stat .number { font-size: 2.5rem; }
+        }
+
+        /* ============================================
+           Responsive - Mobile
+           ============================================ */
+        @media (max-width: 640px) {
+            :root {
+                --space-4xl: 64px;
+                --space-3xl: 48px;
+                --space-2xl: 32px;
+            }
+
+            section { padding: var(--space-3xl) var(--space-md); }
+
+            .nav-links {
+                position: fixed;
+                top: var(--nav-height);
+                left: 0;
+                right: 0;
+                background: rgba(255,255,255,0.96);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                padding: var(--space-xl);
+                gap: var(--space-lg);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+                transform: translateY(-100%);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform var(--transition-normal), opacity var(--transition-normal);
+            }
+
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: all;
+            }
+
+            .nav-toggle { display: flex; }
+
+            .hero-content h1 { font-size: 1.75rem; }
+
+            .trust-grid { grid-template-columns: 1fr; }
+            .framework-row { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .products-grid { grid-template-columns: 1fr; }
+            .proof-grid { grid-template-columns: 1fr; }
+            .proof-stat .number { font-size: 2.25rem; min-width: 80px; }
+            .framework-item { display: flex; align-items: center; gap: var(--space-md); text-align: left; padding: var(--space-md); }
+            .framework-item .level-num { min-width: 24px; text-align: center; }
+            .framework-item .level-name { margin: 0; min-width: 80px; }
+            .framework-item .level-desc { margin-left: auto; }
+
+            .about-content { padding-left: var(--space-md); }
+            .about-signature { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- =============================================
+     NAVIGATION
+     ============================================= -->
+<nav class="nav" id="nav">
+    <div class="nav-inner">
+        <a href="#" class="nav-logo">煜坤命理</a>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#products">命书介绍</a></li>
+            <li><a href="#about">关于我</a></li>
+            <li><a href="#cta" class="nav-cta">立即咨询</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main>
+
+<!-- =============================================
+     SECTION 01: HERO
+     ============================================= -->
+<section class="hero" id="hero">
+    <div class="container">
+        <div class="hero-content reveal">
+            <h1>AI算得比人准，<br>为什么不能便宜点？</h1>
+            <p class="hero-subtitle">
+                AI从业者 × 命理爱好者<br>
+                用极低的价格，帮你大概了解自己的过往。
+            </p>
+            <div class="btn-group">
+                <a href="#cta" class="btn btn-primary">获取你的命书 &yen;48.8</a>
+                <a href="#products" class="btn btn-outline">了解命书</a>
+            </div>
+        </div>
+    </div>
+    <div class="hero-bg-hint" aria-hidden="true">
+        甲乙丙丁戊己庚辛壬癸<br>子丑寅卯辰巳午未申酉戌亥
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 02: 命主的信
+     ============================================= -->
+<section class="about" id="about">
+    <div class="container container-narrow reveal">
+        <span class="section-tag">About</span>
+        <h2 class="section-title">一个AI从业者的<br>二十年命理热情</h2>
+
+        <div class="about-content">
+            <p>我是做AI的。<br>接触命理二十年。</p>
+            <p>读过经典，听过大师的课。<br>不以此为业，但一直以此为乐。</p>
+            <p>AI这两年进步飞快。刚好我在这个行业，有条件反复测试，验证大量命例。<br>我发现——AI的算命水平，已经超过了很多从业者。</p>
+            <p>既然如此，不如做一件事：<br>用极低的价格，让每个人都能大概了解自己的过往。</p>
+            <p>&yen;48.8，两份命书。<br>不是大师指点，是一个认真的人，用AI认真帮你算一次。</p>
+
+            <div class="about-signature">
+                <div class="about-avatar">
+                    <!-- 替换 src 为你的头像图片路径 -->
+                    <!-- <img src="assets/images/avatar.jpg" alt="煜坤"> -->
+                    <span>头像</span>
+                </div>
+                <span class="about-signature-text">—— 煜坤</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 03: 命书产品
+     ============================================= -->
+<section class="products" id="products">
+    <div class="container reveal">
+        <span class="section-tag">Products</span>
+        <h2 class="section-title">两份命书，两种视角</h2>
+        <p class="section-subtitle">AI辅助生成，人工审核把关。不是模板套话，每一份都基于你的真实生辰。</p>
+
+        <div class="products-grid">
+            <div class="product-card">
+                <div class="product-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/>
+                        <line x1="9" y1="3" x2="9" y2="9"/>
+                    </svg>
+                </div>
+                <h3>客户版命书</h3>
+                <p class="product-desc">适合自己阅读和收藏，完整的八字排盘与命理分析。</p>
+                <ul class="product-features">
+                    <li>四柱八字精排</li>
+                    <li>十神格局分析</li>
+                    <li>大运流年推演</li>
+                    <li>五行喜忌详解</li>
+                    <li>人生建议与注意事项</li>
+                </ul>
+                <a href="#cta" class="product-link">查看样例 &rarr;</a>
+            </div>
+
+            <div class="product-card">
+                <div class="product-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="9,12 12,12 12,8"/>
+                        <line x1="12" y1="15" x2="12.01" y2="15"/>
+                    </svg>
+                </div>
+                <h3>口述版命书</h3>
+                <p class="product-desc">适合分享给亲近的人，用通俗语言解读命理。</p>
+                <ul class="product-features">
+                    <li>对话体叙述，易于理解</li>
+                    <li>关键人生节点的解读</li>
+                    <li>性格与天赋的通俗分析</li>
+                    <li>财富与事业的直观建议</li>
+                    <li>适合转发给家人朋友</li>
+                </ul>
+                <a href="#cta" class="product-link">查看样例 &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 04: 人生等级体系
+     ============================================= -->
+<section class="framework" id="framework">
+    <div class="container reveal">
+        <span class="section-tag">Exclusive Framework</span>
+        <h2 class="section-title">当代人生等级与财富等级</h2>
+        <p class="section-subtitle">基于二十年命理积累，梳理了一套更贴合当代社会现实的等级分类体系。</p>
+
+        <div class="framework-group">
+            <div class="framework-label">人生等级</div>
+            <div class="framework-row">
+                <div class="framework-item">
+                    <div class="level-num">Lv.1</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">Lv.2</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">Lv.3</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">Lv.4</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">Lv.5</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="framework-group">
+            <div class="framework-label">财富等级</div>
+            <div class="framework-row">
+                <div class="framework-item">
+                    <div class="level-num">W1</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">W2</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">W3</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">W4</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+                <div class="framework-item">
+                    <div class="level-num">W5</div>
+                    <div class="level-name">待填写</div>
+                    <div class="level-desc">等级描述</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="framework-note">你的命书将包含人生等级和财富等级定位，让你更清晰地理解自己的位置与方向。</p>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 05: 信任层
+     ============================================= -->
+<section class="trust" id="trust">
+    <div class="container reveal">
+        <span class="section-tag">Why Trust</span>
+        <h2 class="section-title">不是因为吹得玄乎，<br>是因为认真</h2>
+
+        <div class="trust-grid">
+            <div class="trust-card">
+                <div class="trust-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 15,15"/>
+                    </svg>
+                </div>
+                <h4>二十年接触</h4>
+                <p>读过经典，听过大师课，持续关注命理二十年</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                </div>
+                <h4>AI技术加持</h4>
+                <p>AI从业者背景，反复测试，验证大量命例</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M14,2H6a2,2,0,0,0-2,2V20a2,2,0,0,0,2,2H18a2,2,0,0,0,2-2V8Z"/>
+                        <polyline points="14,2 14,8 20,8"/>
+                    </svg>
+                </div>
+                <h4>透明流程</h4>
+                <p>从生辰到命书的完整处理链路，清晰可见</p>
+            </div>
+            <div class="trust-card">
+                <div class="trust-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <line x1="12" y1="2" x2="12" y2="6"/>
+                        <line x1="12" y1="18" x2="12" y2="22"/>
+                        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/>
+                        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+                        <line x1="2" y1="12" x2="6" y2="12"/>
+                        <line x1="18" y1="12" x2="22" y2="12"/>
+                        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/>
+                        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                    </svg>
+                </div>
+                <h4>坦诚定价</h4>
+                <p>&yen;48.8两份，让了解过去不再昂贵</p>
+            </div>
+        </div>
+
+        <div class="trust-quote">
+            <p>不神化，不恐吓，不制造焦虑。诚实比玄乎更有力量。</p>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 05B: 证明与优势
+     ============================================= -->
+<section class="proof" id="proof">
+    <div class="container reveal">
+        <span class="section-tag">Why Choose Me</span>
+        <h2 class="section-title">为什么选择我？</h2>
+
+        <div class="proof-grid">
+            <div class="proof-stats">
+                <div class="proof-stat">
+                    <span class="number">20<small style="font-size:1rem">年</small></span>
+                    <span class="desc">接触命理，读过经典、听过大师课、持续关注</span>
+                </div>
+                <div class="proof-stat">
+                    <span class="number">1000<small style="font-size:1rem">+</small></span>
+                    <span class="desc">验证过的命例，反复比对传统算法与AI输出</span>
+                </div>
+                <div class="proof-stat">
+                    <span class="number">50<small style="font-size:1rem">+</small></span>
+                    <span class="desc">轮AI提示词迭代调优，追求每一次精准</span>
+                </div>
+                <div class="proof-stat">
+                    <span class="number">独<small style="font-size:1rem">家</small></span>
+                    <span class="desc">当代人生等级与财富等级分类体系</span>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="margin-bottom:var(--space-lg);font-family:var(--font-heading);">
+                    AI算命App vs 我的服务
+                </h4>
+                <table class="proof-compare-table">
+                    <thead>
+                        <tr>
+                            <th>对比维度</th>
+                            <th>AI算命App</th>
+                            <th>我的服务</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>生成方式</td>
+                            <td class="col-bad">模板化</td>
+                            <td class="col-good">一对一</td>
+                        </tr>
+                        <tr>
+                            <td>内容定位</td>
+                            <td class="col-bad">娱乐化</td>
+                            <td class="col-good">经典依据</td>
+                        </tr>
+                        <tr>
+                            <td>结果性质</td>
+                            <td class="col-bad">通用结论</td>
+                            <td class="col-good">个人定制</td>
+                        </tr>
+                        <tr>
+                            <td>审核方式</td>
+                            <td class="col-bad">机器生成</td>
+                            <td class="col-good">AI辅助+人审</td>
+                        </tr>
+                        <tr>
+                            <td>后续沟通</td>
+                            <td class="col-bad">无</td>
+                            <td class="col-good">微信随时沟通</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 06: 用户案例
+     ============================================= -->
+<section class="testimonials" id="testimonials">
+    <div class="container reveal">
+        <span class="section-tag">Testimonials</span>
+        <h2 class="section-title">他们这样说</h2>
+        <p class="section-subtitle">真实用户的反馈，每个人的命书都独一无二。</p>
+
+        <div class="testimonial-placeholder">
+            <p>用户案例将在服务上线后陆续添加。<br>如果你已经体验过，欢迎分享你的感受。</p>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 07: 定价
+     ============================================= -->
+<section class="pricing" id="pricing">
+    <div class="container reveal">
+        <span class="section-tag">Pricing</span>
+        <h2 class="section-title" style="text-align:center">简单透明，无隐藏费用</h2>
+
+        <div class="pricing-card">
+            <div class="pricing-name">两份命书</div>
+            <div class="pricing-price">
+                <span class="currency">&yen;</span>48<span style="font-size:1.5rem">.8</span>
+            </div>
+            <p class="pricing-includes">包含：客户版命书 + 口述版命书</p>
+            <p class="pricing-delivery">添加微信后提供生辰信息，交付时间私聊确认</p>
+            <a href="#cta" class="btn btn-primary">获取我的命书</a>
+
+            <div class="pricing-divider"></div>
+
+            <p class="pricing-upsell">
+                进一步咨询：私聊沟通，按需定价<br>
+                （仅限命书客户）
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 08: FAQ
+     ============================================= -->
+<section class="faq" id="faq">
+    <div class="container container-narrow reveal">
+        <span class="section-tag">FAQ</span>
+        <h2 class="section-title" style="text-align:center">常见问题</h2>
+
+        <div class="faq-list">
+            <div class="faq-item active">
+                <button class="faq-question">
+                    <span>AI生成的命书和传统命理师看的有什么区别？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>传统命理师依赖个人经验和主观判断；而AI基于大量经典命理文献训练，计算更客观全面。加上我的人工审核，确保结果既严谨又可读。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>我需要提供什么信息？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>只需要提供你的出生年月日时（农历或公历均可），以及性别。添加微信后直接发送即可。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>命书多久能收到？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>一般在确认信息后24小时内交付。具体时间会在微信沟通时确认。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>如果我看不懂专业术语怎么办？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>口述版命书就是为这个准备的——用通俗易懂的语言解读，没有复杂的专业术语。如果还有疑问，可以直接微信问我。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>不满意可以退款吗？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>命书是基于你的个人生辰定制的数字产品，生成后无法二次销售。建议先看看样例，确认适合再下单。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>口述版命书和客户版命书有什么不同？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>客户版是完整、系统的命理报告，适合自己收藏查阅；口述版用对话体写成，像有人在跟你聊天一样讲你的命理，更适合分享给家人朋友。</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-question">
+                    <span>你们会保存我的个人信息吗？</span>
+                    <span class="faq-toggle">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>生辰信息仅用于生成命书，完成后你可以要求删除。不会用于任何其他用途，也不会分享给第三方。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================
+     SECTION 09: 最终CTA
+     ============================================= -->
+<section class="cta-section" id="cta">
+    <div class="container container-narrow reveal">
+        <h2 style="font-family:var(--font-heading);font-size:clamp(1.5rem,3vw,2rem);">
+            开始了解自己
+        </h2>
+        <p style="color:var(--color-text-muted);margin-top:var(--space-md);">
+            扫描下方二维码，添加微信<br>
+            发送你的出生年月日时（农历/公历均可）
+        </p>
+
+        <div class="cta-qr-wrapper">
+            <div class="cta-qr-placeholder">
+                <!-- 替换 src 为你的微信二维码图片路径 -->
+                <!-- <img src="assets/images/qrcode.jpg" alt="微信二维码"> -->
+                微信二维码
+            </div>
+        </div>
+
+        <p class="cta-wechat-id">微信号：待填写</p>
+        <p style="font-size:0.8125rem;color:var(--color-text-light);margin-top:var(--space-sm);">
+            或搜索添加
+        </p>
+    </div>
+</section>
+
+</main>
+
+<!-- =============================================
+     FOOTER
+     ============================================= -->
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2024-2026 煜坤命理</p>
+        <p class="disclaimer">本网站内容仅供文化交流参考，不构成任何投资或决策建议。</p>
+    </div>
+</footer>
+
+<!-- =============================================
+     JAVASCRIPT
+     ============================================= -->
+<script>
+(function() {
+    // --- Navigation scroll effect ---
+    const nav = document.getElementById('nav');
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    function updateNav() {
+        if (window.scrollY > 10) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+    }
+
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // --- Mobile nav toggle ---
+    navToggle.addEventListener('click', function() {
+        navToggle.classList.toggle('active');
+        navLinks.classList.toggle('active');
+    });
+
+    // Close mobile nav when clicking a link
+    navLinks.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+            navToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+        });
+    });
+
+    // --- FAQ Accordion ---
+    document.querySelectorAll('.faq-item').forEach(function(item) {
+        var btn = item.querySelector('.faq-question');
+        btn.addEventListener('click', function() {
+            var isActive = item.classList.contains('active');
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(function(i) {
+                i.classList.remove('active');
+            });
+            // Toggle clicked
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        });
+    });
+
+    // --- Scroll reveal animation ---
+    var observerOptions = {
+        root: null,
+        rootMargin: '0px 0px -60px 0px',
+        threshold: 0.1
+    };
+
+    var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(function(el) {
+        observer.observe(el);
+    });
+
+    // --- Smooth scroll for anchor links ---
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+            var target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                var navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height'));
+                var top = target.getBoundingClientRect().top + window.pageYOffset - navH - 16;
+                window.scrollTo({ top: top, behavior: 'smooth' });
+            }
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
